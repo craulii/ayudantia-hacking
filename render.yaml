@@ -1,0 +1,17 @@
+# Render Blueprint — despliega SOLO el Casino Demo (los alumnos entran desde el celular).
+# El Lab Network Viewer NO se despliega: corre local en la laptop del ayudante (ver DEPLOYMENT.md).
+#
+# Uso: sube este repo a GitHub → en Render: New + → Blueprint → selecciona el repo.
+services:
+  - type: web
+    name: neon-spin-casino
+    runtime: node
+    plan: free
+    rootDir: casino-demo
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: VULNERABLE
+        value: "true"        # cambia a "false" en el dashboard de Render para el modo seguro
+      - key: NODE_VERSION
+        value: "22"          # node:sqlite requiere Node 22+

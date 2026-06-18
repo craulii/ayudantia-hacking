@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Network Viewer — SOC Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔭 LAB NETWORK VIEWER</div>
+    <div class="header-badge">Solo lectura · Red de laboratorio autorizada</div>
+  </header>
+
+  <!-- Info del equipo local -->
+  <div class="local-info" id="local-info">
+    <div class="li-item"><span class="li-label">Tu equipo</span><span class="li-val" id="li-host">—</span></div>
+    <div class="li-item"><span class="li-label">IP local</span><span class="li-val" id="li-ip">—</span></div>
+    <div class="li-item"><span class="li-label">Subred</span><span class="li-val" id="li-subnet">—</span></div>
+    <div class="li-item"><span class="li-label">Gateway</span><span class="li-val" id="li-gw">—</span></div>
+    <div class="li-item"><span class="li-label">Plataforma</span><span class="li-val" id="li-platform">—</span></div>
+  </div>
+
+  <!-- Panel de control -->
+  <div class="control-panel">
+    <div class="range-form">
+      <label>Rango de red (CIDR)</label>
+      <div class="input-row">
+        <input type="text" id="range-input" placeholder="192.168.1.0/24">
+        <button id="scan-btn" onclick="startScan()">🔍 Escanear</button>
+        <button id="stop-btn" onclick="stopScan()" style="display:none">⏹ Detener</button>
+        <button class="btn-secondary" onclick="useLocalRange()">📍 Mi red</button>
+      </div>
+      <div class="range-hints">
+        Sugeridos: <span onclick="setRange('192.168.1.0/24')">192.168.1.0/24</span> ·
+        <span onclick="setRange('10.0.0.0/24')">10.0.0.0/24</span> ·
+        <span onclick="setRange('127.0.0.1/32')">127.0.0.1/32</span>
+      </div>
+    </div>
+    <div class="export-actions">
+      <button class="btn-secondary" onclick="exportJSON()">⬇ JSON</button>
+      <button class="btn-secondary" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+  </div>
+
+  <!-- Dashboard de métricas -->
+  <div class="metrics" id="metrics">
+    <div class="metric"><span class="metric-num" id="m-hosts">0</span><span class="metric-label">Hosts activos</span></div>
+    <div class="metric"><span class="metric-num" id="m-ports">0</span><span class="metric-label">Puertos abiertos</span></div>
+    <div class="metric"><span class="metric-num" id="m-services">0</span><span class="metric-label">Servicios únicos</span></div>
+    <div class="metric"><span class="metric-num" id="m-vendors">0</span><span class="metric-label">Fabricantes</span></div>
+    <div class="metric"><span class="metric-num" id="m-scanned">0</span><span class="metric-label">IPs escaneadas</span></div>
+  </div>
+
+  <!-- Progreso -->
+  <div id="progress-bar-wrap" style="display:none">
+    <div id="progress-bar"></div>
+    <span id="progress-text">Iniciando...</span>
+  </div>
+
+  <!-- Tabs: tabla / mapa -->
+  <div class="view-tabs" id="view-tabs" style="display:none">
+    <button class="vtab active" onclick="switchPanel('table', this)">📋 Tabla</button>
+    <button class="vtab" onclick="switchPanel('map', this)">🗺️ Mapa de red</button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filter-bar" id="filter-bar" style="display:none">
+    <input type="text" id="search-filter" placeholder="Filtrar IP, hostname, vendor, dispositivo..." oninput="applyFilters()">
+    <div class="port-filters">
+      <span>Servicio:</span>
+      <label><input type="checkbox" value="22"   onchange="applyFilters()"> SSH</label>
+      <label><input type="checkbox" value="80"   onchange="applyFilters()"> HTTP</label>
+      <label><input type="checkbox" value="443"  onchange="applyFilters()"> HTTPS</label>
+      <label><input type="checkbox" value="3389" onchange="applyFilters()"> RDP</label>
+      <label><input type="checkbox" value="3306" onchange="applyFilters()"> MySQL</label>
+      <label><input type="checkbox" value="445"  onchange="applyFilters()"> SMB</label>
+    </div>
+  </div>
+
+  <!-- Panel: TABLA -->
+  <div class="results-wrap" id="panel-table">
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">🔭</div>
+      <p>Ingresa un rango (o usa <strong>📍 Mi red</strong>) y presiona <strong>Escanear</strong></p>
+      <p class="hint-text">Descubre hosts vía ping, detecta puertos abiertos, captura banners de servicio y deduce el tipo de dispositivo — en tiempo real.</p>
+    </div>
+    <table id="results-table" style="display:none">
+      <thead><tr>
+        <th onclick="sortBy('ip')">IP ▾</th><th>Hostname</th><th>MAC</th><th>Fabricante</th>
+        <th>Dispositivo</th><th>SO</th><th onclick="sortBy('rtt')">RTT ▾</th><th>Puertos</th>
+      </tr></thead>
+      <tbody id="results-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Panel: MAPA -->
+  <div class="results-wrap" id="panel-map" style="display:none">
+    <svg id="net-map" width="100%" height="460"></svg>
+  </div>
+
+  <!-- Drawer de detalle por host -->
+  <div id="host-drawer" class="drawer">
+    <button class="drawer-close" onclick="closeDrawer()">×</button>
+    <div id="drawer-content"></div>
+  </div>
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+
+  <!-- Panel educativo -->
+  <div class="edu-panel">
+    <h3>📚 Conceptos clave</h3>
+    <div class="edu-grid">
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">🌐 ¿Qué es una IP?</div><div class="edu-body">Identificador único de cada dispositivo en la red. <code>192.168.1</code> = la red (el edificio), <code>.42</code> = el host (la habitación). Permite que los datos lleguen al destino correcto.</div></div>
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">🚪 ¿Qué es un puerto?</div><div class="edu-body">Punto de acceso lógico dentro de una IP (0–65535). Si la IP es el edificio, el puerto es la puerta. <code>22</code>=SSH, <code>80</code>=HTTP, <code>443</code>=HTTPS, <code>3389</code>=RDP, <code>3306</code>=MySQL.</div></div>
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">⚙️ ¿Qué es un servicio?</div><div class="edu-body">Programa que escucha en un puerto esperando conexiones. Un puerto abierto = ese servicio está corriendo. El <strong>banner</strong> es el saludo que el servicio anuncia al conectar (a veces revela versión).</div></div>
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">🏠 Host vs Servicio</div><div class="edu-body"><strong>Host</strong>: el dispositivo (la máquina). <strong>Servicio</strong>: el programa que corre en él. Un host puede tener varios: SSH (22) + web (80) + BD (3306).</div></div>
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">📡 Ping y RTT</div><div class="edu-body"><code>ping</code> envía ICMP Echo Request; si el host responde, está activo. El RTT (Round Trip Time) mide la latencia. El <strong>TTL</strong> de la respuesta da una pista del SO (~64 Linux, ~128 Windows).</div></div>
+      <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">🔍 Banner grabbing</div><div class="edu-body">Leer la información que un servicio anuncia voluntariamente al conectar — versión de SSH, header <code>Server</code> de HTTP. Es <strong>reconocimiento pasivo</strong>: solo se lee, no se envían credenciales ni exploits.</div></div>
+    </div>
+    <div class="ethics-note">⚠️ Esta herramienta es solo de descubrimiento (read-only). No explota, no se autentica ni modifica sistemas. Úsala únicamente en redes para las que tengas autorización explícita.</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

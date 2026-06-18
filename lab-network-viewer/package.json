@@ -1,0 +1,12 @@
+{
+  "name": "lab-network-viewer",
+  "version": "1.0.0",
+  "description": "Visualizador educativo de red para laboratorio de ciberseguridad",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

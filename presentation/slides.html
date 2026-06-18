@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacking Ético — Ayudantía Telemática</title>
+<style>
+  :root {
+    --bg: #0a0e1a; --bg2: #131929; --accent: #00d4ff; --gold: #e2b96f;
+    --red: #ef4444; --green: #22c55e; --yellow: #f59e0b; --text: #e2e8f0; --dim: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  .slide {
+    display: none; width: 100vw; height: 100vh; padding: 6vh 8vw;
+    flex-direction: column; justify-content: center;
+  }
+  .slide.active { display: flex; animation: fade .4s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  h1 { font-size: 3.4rem; color: var(--accent); margin-bottom: 1rem; line-height: 1.1; }
+  h2 { font-size: 2.4rem; color: var(--gold); margin-bottom: 2rem; }
+  h3 { font-size: 1.4rem; color: var(--text); margin-bottom: .6rem; }
+  p, li { font-size: 1.3rem; line-height: 1.7; color: var(--text); }
+  .dim { color: var(--dim); }
+  .big { font-size: 1.7rem; }
+  code { background: var(--bg2); padding: .15em .5em; border-radius: 4px; font-family: 'Courier New', monospace; color: var(--accent); font-size: .9em; }
+  ul { list-style: none; }
+  li { margin: .6rem 0; padding-left: 1.6rem; position: relative; }
+  li::before { content: '▸'; color: var(--accent); position: absolute; left: 0; }
+
+  /* Diagramas */
+  .diagram { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; }
+  .box {
+    background: var(--bg2); border: 2px solid var(--bg2); border-radius: 12px;
+    padding: 1.2rem 1.8rem; text-align: center; min-width: 140px;
+  }
+  .box.accent { border-color: var(--accent); }
+  .box.red { border-color: var(--red); }
+  .box.green { border-color: var(--green); }
+  .box.gold { border-color: var(--gold); }
+  .box .icon { font-size: 2.4rem; display: block; margin-bottom: .4rem; }
+  .box .label { font-size: 1rem; color: var(--dim); }
+  .box .val { font-size: 1.2rem; color: var(--text); font-weight: bold; }
+  .arrow { font-size: 2rem; color: var(--accent); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .panel { background: var(--bg2); border-radius: 12px; padding: 1.5rem; }
+  .panel.bad { border-left: 4px solid var(--red); }
+  .panel.good { border-left: 4px solid var(--green); }
+  .panel h3 { font-size: 1.1rem; }
+  .panel pre { font-family: 'Courier New', monospace; font-size: .95rem; color: var(--text); white-space: pre-wrap; line-height: 1.5; margin-top: .6rem; }
+  .panel.bad h3 { color: var(--red); }
+  .panel.good h3 { color: var(--green); }
+
+  .ports-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2rem; }
+  .port-box { background: var(--bg2); border-radius: 10px; padding: 1.2rem; text-align: center; }
+  .port-box .num { font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+  .port-box .svc { font-size: 1rem; color: var(--dim); margin-top: .3rem; }
+
+  /* Navegación */
+  .nav { position: fixed; bottom: 24px; right: 32px; display: flex; align-items: center; gap: 14px; z-index: 10; }
+  .nav button {
+    background: var(--bg2); border: 1px solid var(--accent); color: var(--accent);
+    width: 44px; height: 44px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; transition: .15s;
+  }
+  .nav button:hover { background: var(--accent); color: #000; }
+  .counter { position: fixed; bottom: 32px; left: 32px; color: var(--dim); font-size: .9rem; z-index: 10; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); transition: width .3s; z-index: 10; }
+  .hint { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: .8rem; z-index: 10; }
+
+  .live-tag { display: inline-block; background: var(--red); color: #fff; font-size: .9rem; padding: .2em .7em; border-radius: 20px; margin-bottom: 1rem; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- 1 — Portada -->
+<section class="slide active">
+  <h1>Hacking Ético y<br>Seguridad Informática</h1>
+  <p class="big dim">Ayudantía — Ingeniería Civil Telemática</p>
+  <p class="dim" style="margin-top:2rem">Laboratorio práctico · Entorno controlado y autorizado</p>
+</section>
+
+<!-- 2 — Agenda -->
+<section class="slide">
+  <h2>Agenda</h2>
+  <ul class="big">
+    <li>Qué es el hacking ético</li>
+    <li>Reconocimiento de red: IPs, puertos y servicios</li>
+    <li>SQL Injection — en vivo</li>
+    <li>Cross-Site Scripting (XSS) — en vivo</li>
+    <li>Cómo se mitigan</li>
+    <li>Principios de seguridad</li>
+  </ul>
+</section>
+
+<!-- 3 — Hacking ético -->
+<section class="slide">
+  <h2>¿Qué es el hacking ético?</h2>
+  <div class="diagram">
+    <div class="box red"><span class="icon">🎭</span><span class="val">Atacante</span><span class="label">sin permiso · ilegal</span></div>
+    <div class="box gold"><span class="icon">🛡️</span><span class="val">Hacker ético</span><span class="label">con permiso · legal</span></div>
+  </div>
+  <p class="big" style="text-align:center;margin-top:1rem">Mismas técnicas. La diferencia es la <strong style="color:var(--gold)">autorización</strong>.</p>
+  <p class="dim" style="text-align:center;margin-top:1rem">Encontrar las fallas <em>antes</em> que los atacantes, con consentimiento por escrito.</p>
+</section>
+
+<!-- 4 — Qué es una IP -->
+<section class="slide">
+  <h2>¿Qué es una IP?</h2>
+  <p class="big">El identificador único de cada dispositivo en una red.</p>
+  <div class="diagram">
+    <div class="box accent"><span class="icon">🏢</span><span class="val">192.168.1</span><span class="label">la RED (el edificio)</span></div>
+    <div class="arrow">.</div>
+    <div class="box gold"><span class="icon">🚪</span><span class="val">42</span><span class="label">el HOST (la habitación)</span></div>
+  </div>
+  <p class="dim" style="text-align:center">Como una dirección postal: permite que los datos lleguen al destino correcto.</p>
+</section>
+
+<!-- 5 — Qué es un puerto -->
+<section class="slide">
+  <h2>¿Qué es un puerto?</h2>
+  <p class="big">Un punto de acceso lógico dentro de una IP.</p>
+  <div class="diagram">
+    <div class="box accent"><span class="icon">🏢</span><span class="val">IP</span><span class="label">el edificio</span></div>
+    <div class="arrow">→</div>
+    <div class="box gold"><span class="icon">🚪🚪🚪</span><span class="val">Puertos</span><span class="label">las puertas (0–65535)</span></div>
+  </div>
+  <div class="ports-grid">
+    <div class="port-box"><div class="num">22</div><div class="svc">SSH</div></div>
+    <div class="port-box"><div class="num">80</div><div class="svc">HTTP</div></div>
+    <div class="port-box"><div class="num">443</div><div class="svc">HTTPS</div></div>
+    <div class="port-box"><div class="num">3306</div><div class="svc">MySQL</div></div>
+    <div class="port-box"><div class="num">5432</div><div class="svc">PostgreSQL</div></div>
+  </div>
+</section>
+
+<!-- 6 — Reconocimiento -->
+<section class="slide">
+  <h2>Reconocimiento de red</h2>
+  <p class="dim big">La primera fase: no puedes atacar lo que no sabes que existe.</p>
+  <div class="diagram">
+    <div class="box accent"><span class="icon">📡</span><span class="val">Ping</span><span class="label">¿hosts vivos?</span></div>
+    <div class="arrow">→</div>
+    <div class="box gold"><span class="icon">🔍</span><span class="val">Scan</span><span class="label">¿puertos abiertos?</span></div>
+    <div class="arrow">→</div>
+    <div class="box green"><span class="icon">🗺️</span><span class="val">Mapa</span><span class="label">superficie de ataque</span></div>
+  </div>
+  <p style="text-align:center">Host activo + Puerto abierto = <strong style="color:var(--accent)">Servicio expuesto</strong></p>
+</section>
+
+<!-- 7 — Qué es una vulnerabilidad -->
+<section class="slide">
+  <h2>¿Qué es una vulnerabilidad?</h2>
+  <p class="big">Una debilidad que permite a un atacante hacer algo que no debería.</p>
+  <div class="diagram">
+    <div class="box"><span class="icon">📥</span><span class="val">Input no confiable</span></div>
+    <div class="arrow">+</div>
+    <div class="box red"><span class="icon">⚠️</span><span class="val">Confianza ciega</span></div>
+    <div class="arrow">=</div>
+    <div class="box red"><span class="icon">💥</span><span class="val">Vulnerabilidad</span></div>
+  </div>
+  <p class="dim" style="text-align:center">La raíz de casi todo: <strong>el sistema confió en datos que no debía.</strong></p>
+</section>
+
+<!-- 8 — SQLi diagrama -->
+<section class="slide">
+  <h2>SQL Injection</h2>
+  <p class="big">El input del usuario se mezcla con la consulta a la base de datos.</p>
+  <div class="panel bad" style="margin-top:1.5rem">
+    <h3>La consulta esperada:</h3>
+    <pre>SELECT * FROM users WHERE user = '<span style="color:var(--green)">alice</span>' AND pass = '...'</pre>
+  </div>
+  <div class="panel bad" style="margin-top:1rem">
+    <h3>Lo que escribe el atacante: <code style="color:var(--red)">' OR '1'='1' --</code></h3>
+    <pre>SELECT * FROM users WHERE user = '<span style="color:var(--red)">' OR '1'='1' --</span>' AND pass = '...'</pre>
+    <p style="margin-top:.6rem;color:var(--yellow)">→ <code>'1'='1'</code> siempre es verdadero · <code>--</code> comenta el resto · <strong>acceso sin contraseña</strong></p>
+  </div>
+</section>
+
+<!-- 9 — SQLi en vivo -->
+<section class="slide">
+  <span class="live-tag">● DEMO EN VIVO</span>
+  <h2>SQL Injection — en vivo</h2>
+  <ul class="big">
+    <li>Login con <code>' OR '1'='1' --</code> → entramos como admin</li>
+    <li>Búsqueda con <code>' UNION SELECT ... FROM users--</code> → robamos contraseñas</li>
+    <li><code>/api/debug/users</code> → contraseñas en texto plano</li>
+  </ul>
+  <p class="dim" style="margin-top:2rem">→ Casino Demo · <code>http://localhost:3000</code></p>
+</section>
+
+<!-- 10 — XSS diagrama -->
+<section class="slide">
+  <h2>Cross-Site Scripting (XSS)</h2>
+  <p class="big">Inyectar JavaScript que se ejecuta en el navegador de la víctima.</p>
+  <div class="diagram">
+    <div class="box red"><span class="icon">🎭</span><span class="val">Atacante</span><span class="label">publica un comentario con script</span></div>
+    <div class="arrow">→</div>
+    <div class="box gold"><span class="icon">🗄️</span><span class="val">Servidor</span><span class="label">lo guarda sin sanitizar</span></div>
+    <div class="arrow">→</div>
+    <div class="box red"><span class="icon">👤</span><span class="val">Víctima</span><span class="label">su navegador ejecuta el script</span></div>
+  </div>
+  <p style="text-align:center"><strong style="color:var(--red)">Reflejado</strong>: en la URL (1 víctima) · <strong style="color:var(--red)">Almacenado</strong>: en la BD (todas)</p>
+</section>
+
+<!-- 11 — XSS en vivo -->
+<section class="slide">
+  <span class="live-tag">● DEMO EN VIVO</span>
+  <h2>XSS — en vivo</h2>
+  <ul class="big">
+    <li>Publicar un comentario:<br><code>&lt;img src=x onerror="alert('XSS!')"&gt;</code></li>
+    <li>El script se ejecuta para <strong>todos</strong> los que vean la página</li>
+    <li>Recargar → vuelve a ejecutarse (persiste en la BD)</li>
+  </ul>
+  <p class="dim" style="margin-top:2rem">Impacto real: robo de cookies de sesión, suplantación de identidad.</p>
+</section>
+
+<!-- 12 — Mitigación SQLi -->
+<section class="slide">
+  <h2>Mitigar SQL Injection</h2>
+  <div class="two-col">
+    <div class="panel bad">
+      <h3>❌ Vulnerable</h3>
+      <pre>db.query(
+  `SELECT * FROM users
+   WHERE user = '${input}'`
+);</pre>
+      <p class="dim" style="margin-top:.8rem">El input se vuelve parte del código SQL.</p>
+    </div>
+    <div class="panel good">
+      <h3>✅ Seguro</h3>
+      <pre>db.query(
+  'SELECT * FROM users
+   WHERE user = ?', [input]
+);</pre>
+      <p class="dim" style="margin-top:.8rem">El <code>?</code> trata el input como dato, nunca como código.</p>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:1.5rem">Consultas parametrizadas (<em>prepared statements</em>) — siempre.</p>
+</section>
+
+<!-- 13 — Mitigación XSS -->
+<section class="slide">
+  <h2>Mitigar XSS</h2>
+  <div class="two-col">
+    <div class="panel bad">
+      <h3>❌ Vulnerable</h3>
+      <pre>el.innerHTML = comentario;</pre>
+      <p class="dim" style="margin-top:.8rem">Renderiza HTML → ejecuta scripts.</p>
+    </div>
+    <div class="panel good">
+      <h3>✅ Seguro</h3>
+      <pre>el.textContent = comentario;</pre>
+      <p class="dim" style="margin-top:.8rem">Trata todo como texto → scripts inertes.</p>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:1.5rem">Escapar el output + sanitizar el input + bcrypt para contraseñas.</p>
+</section>
+
+<!-- 14 — Principios -->
+<section class="slide">
+  <h2>Principios de seguridad</h2>
+  <div class="two-col">
+    <div class="panel">
+      <h3 style="color:var(--accent)">🔑 Mínimo privilegio</h3>
+      <p class="dim">Cada usuario y componente accede <strong>solo</strong> a lo estrictamente necesario. Nada más.</p>
+    </div>
+    <div class="panel">
+      <h3 style="color:var(--gold)">🧅 Defensa en profundidad</h3>
+      <p class="dim">Múltiples capas de protección. Si una falla, la siguiente contiene el daño.</p>
+    </div>
+  </div>
+  <div class="diagram" style="margin-top:2rem">
+    <div class="box green"><span class="label">Validación</span></div>
+    <div class="arrow">+</div>
+    <div class="box green"><span class="label">Cifrado</span></div>
+    <div class="arrow">+</div>
+    <div class="box green"><span class="label">Control de acceso</span></div>
+    <div class="arrow">+</div>
+    <div class="box green"><span class="label">Monitoreo</span></div>
+  </div>
+</section>
+
+<!-- 15 — Cierre -->
+<section class="slide">
+  <h1>Resumen</h1>
+  <ul class="big">
+    <li>Nunca confíes en el input del usuario</li>
+    <li>El mismo ataque falla con el código correcto</li>
+    <li>Seguridad = muchas capas, no una bala mágica</li>
+  </ul>
+  <p class="dim" style="margin-top:2rem">Aprende más: OWASP Top 10 · TryHackMe · Hack The Box</p>
+  <p style="margin-top:1.5rem;color:var(--gold)">"Entender cómo se rompen los sistemas para construirlos mejor."</p>
+</section>
+
+<!-- Navegación -->
+<div class="counter"><span id="cur">1</span> / <span id="total">15</span></div>
+<div class="hint">← → o barra espaciadora para navegar</div>
+<div class="nav">
+  <button onclick="go(-1)">‹</button>
+  <button onclick="go(1)">›</button>
+</div>
+
+<script>
+  let i = 0;
+  const slides = document.querySelectorAll('.slide');
+  document.getElementById('total').textContent = slides.length;
+
+  function show(n) {
+    slides[i].classList.remove('active');
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides[i].classList.add('active');
+    document.getElementById('cur').textContent = i + 1;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+  }
+  function go(d) { show(i + d); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

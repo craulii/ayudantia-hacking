@@ -1,0 +1,21 @@
+services:
+  casino-demo:
+    build: ./casino-demo
+    ports:
+      - "3000:3000"
+    environment:
+      - VULNERABLE=true   # Cambiar a 'false' para activar modo seguro
+    restart: unless-stopped
+
+  # NOTA: lab-network-viewer requiere acceso a la red del host para escanear.
+  # En Linux: usa network_mode: host (descomenta las líneas siguientes).
+  # En Windows: ejecutar directamente con 'node server.js' desde lab-network-viewer/.
+  lab-network-viewer:
+    build: ./lab-network-viewer
+    ports:
+      - "3001:3001"
+    # network_mode: host   # Linux only — habilitar para scanning real
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped

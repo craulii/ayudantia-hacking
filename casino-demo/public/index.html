@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>NEON SPIN CASINO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Banner de modo (vulnerable / seguro) -->
+  <div id="mode-banner"></div>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <span class="logo" onclick="showView('home')">◆ NEON<span>SPIN</span></span>
+    <div class="nav-links" id="nav-public">
+      <a onclick="showView('home')">Inicio</a>
+      <a onclick="showView('games')">Juegos</a>
+      <a onclick="openAuth()">Ingresar</a>
+    </div>
+    <div class="nav-links" id="nav-private" style="display:none">
+      <a onclick="showView('games')">🎮 Juegos</a>
+      <a onclick="showView('wallet')">💰 Cartera</a>
+      <a onclick="showView('social')">💬 Social</a>
+      <a onclick="showView('ranking')">🏆 Ranking</a>
+      <a onclick="showView('profile')">👤 Perfil</a>
+      <a onclick="showView('vuln-demo')" class="demo-link">🔍 Demos</a>
+      <span class="balance-chip" id="nav-balance"></span>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </nav>
+
+  <!-- ── HOME / Landing ──────────────────────────────────────────────────── -->
+  <div id="view-home" class="view">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="jackpot-label">JACKPOT PROGRESIVO</div>
+        <div class="jackpot" id="jackpot">$0</div>
+        <h1>Gira. Apuesta. <span class="neon">Gana.</span></h1>
+        <p>El casino online #1 del laboratorio. Slots, ruleta y blackjack en vivo.</p>
+        <div class="hero-cta">
+          <button class="btn-primary big" onclick="openAuth()">Jugar ahora</button>
+          <button class="btn-ghost big" onclick="showView('games')">Ver juegos</button>
+        </div>
+      </div>
+      <div class="winners-ticker">
+        <div class="ticker-title">🔴 GANADORES EN VIVO</div>
+        <div id="winners-feed" class="winners-feed"></div>
+      </div>
+    </section>
+
+    <section class="game-showcase">
+      <div class="game-card" onclick="openAuth()">
+        <div class="game-icon">🎰</div><h3>Slots Neon</h3><p>Hasta x10 tu apuesta</p>
+      </div>
+      <div class="game-card" onclick="openAuth()">
+        <div class="game-icon">🎡</div><h3>Ruleta</h3><p>Apuesta a número o color (x35)</p>
+      </div>
+      <div class="game-card" onclick="openAuth()">
+        <div class="game-icon">🃏</div><h3>Blackjack</h3><p>Vence al dealer</p>
+      </div>
+    </section>
+
+    <section class="promos">
+      <div class="promo">🎁 <strong>Bono de bienvenida:</strong> $1,000 fichas gratis al registrarte</div>
+      <div class="promo">💎 <strong>Programa VIP:</strong> sube de Bronce a Diamante</div>
+    </section>
+  </div>
+
+  <!-- ── AUTH modal ──────────────────────────────────────────────────────── -->
+  <div id="auth-overlay" class="overlay" style="display:none" onclick="if(event.target===this)closeAuth()">
+    <div class="auth-card">
+      <button class="close-x" onclick="closeAuth()">×</button>
+      <h2 class="auth-title">◆ NEON<span>SPIN</span></h2>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('login-form', this)">Iniciar Sesión</button>
+        <button class="tab" onclick="switchTab('register-form', this)">Registrarse</button>
+      </div>
+      <form id="login-form" class="form-block" onsubmit="login(event)">
+        <label>Usuario</label>
+        <input type="text" id="login-user" placeholder="ej. admin" autocomplete="off">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••">
+        <button type="submit" class="btn-primary">Ingresar</button>
+        <div id="login-error" class="error-msg"></div>
+        <div class="hint"><strong>Prueba:</strong> admin/admin123 · alice/password123 · bob/qwerty</div>
+      </form>
+      <form id="register-form" class="form-block" style="display:none" onsubmit="register(event)">
+        <label>Usuario</label>
+        <input type="text" id="reg-user" placeholder="Tu usuario">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="••••••••">
+        <button type="submit" class="btn-primary">Crear cuenta y recibir $1,000</button>
+        <div id="reg-error" class="error-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── GAMES ───────────────────────────────────────────────────────────── -->
+  <div id="view-games" class="view" style="display:none">
+    <div class="games-grid">
+      <!-- Slots -->
+      <div class="card game-panel">
+        <h2>🎰 Slots Neon</h2>
+        <div class="reels" id="reels"><span>🍒</span><span>🍋</span><span>🔔</span></div>
+        <div class="game-controls">
+          <input type="number" id="slots-bet" placeholder="Apuesta" min="1" value="50">
+          <button class="btn-primary" id="slots-btn" onclick="playSlots()">Girar 🎲</button>
+        </div>
+        <div id="slots-result" class="game-result"></div>
+      </div>
+
+      <!-- Ruleta -->
+      <div class="card game-panel">
+        <h2>🎡 Ruleta</h2>
+        <div class="wheel-wrap"><div class="wheel" id="wheel">?</div></div>
+        <div class="bet-type-row">
+          <select id="roulette-type" onchange="toggleRouletteInput()">
+            <option value="color">Color</option>
+            <option value="number">Número (x35)</option>
+          </select>
+          <select id="roulette-color">
+            <option value="red">🔴 Rojo (x2)</option>
+            <option value="black">⚫ Negro (x2)</option>
+          </select>
+          <input type="number" id="roulette-number" placeholder="0-36" min="0" max="36" style="display:none">
+        </div>
+        <div class="game-controls">
+          <input type="number" id="roulette-bet" placeholder="Apuesta" min="1" value="50">
+          <button class="btn-primary" id="roulette-btn" onclick="playRoulette()">Girar 🎡</button>
+        </div>
+        <div id="roulette-result" class="game-result"></div>
+      </div>
+
+      <!-- Blackjack -->
+      <div class="card game-panel">
+        <h2>🃏 Blackjack</h2>
+        <div class="bj-table">
+          <div class="bj-row"><span class="bj-label">Dealer</span><div id="bj-dealer" class="cards"></div></div>
+          <div class="bj-row"><span class="bj-label">Tú</span><div id="bj-player" class="cards"></div></div>
+        </div>
+        <div class="game-controls" id="bj-deal-controls">
+          <input type="number" id="bj-bet" placeholder="Apuesta" min="1" value="50">
+          <button class="btn-primary" onclick="bjDeal()">Repartir</button>
+        </div>
+        <div class="game-controls" id="bj-play-controls" style="display:none">
+          <button class="btn-primary" onclick="bjHit()">Pedir carta</button>
+          <button class="btn-ghost" onclick="bjStand()">Plantarse</button>
+        </div>
+        <div id="bj-result" class="game-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WALLET ──────────────────────────────────────────────────────────── -->
+  <div id="view-wallet" class="view" style="display:none">
+    <div class="card">
+      <h2>💰 Mi Cartera</h2>
+      <div class="balance-display">
+        <span class="balance-label">Saldo disponible</span>
+        <span class="balance-big" id="wallet-balance">$0</span>
+        <span class="vip-badge" id="wallet-vip"></span>
+      </div>
+      <div class="wallet-actions">
+        <div class="wallet-box">
+          <h4>Depositar fichas</h4>
+          <input type="number" id="deposit-amount" placeholder="Monto" min="1">
+          <button class="btn-primary" onclick="wallet('deposit')">Depositar</button>
+        </div>
+        <div class="wallet-box">
+          <h4>Retirar fichas</h4>
+          <input type="number" id="withdraw-amount" placeholder="Monto" min="1">
+          <button class="btn-ghost" onclick="wallet('withdraw')">Retirar</button>
+        </div>
+      </div>
+      <h3 style="margin-top:24px">Movimientos</h3>
+      <div id="tx-list"></div>
+      <h3 style="margin-top:24px">Historial de Apuestas</h3>
+      <div id="bets-list"></div>
+    </div>
+  </div>
+
+  <!-- ── SOCIAL (chat + foro) ────────────────────────────────────────────── -->
+  <div id="view-social" class="view" style="display:none">
+    <div class="social-grid">
+      <div class="card">
+        <h2>💬 Chat en vivo</h2>
+        <div id="xss-chat-note" class="vuln-note" style="display:none">
+          <strong>⚠️ XSS Almacenado:</strong> el chat renderiza HTML. Prueba enviar
+          <code>&lt;img src=x onerror=alert('XSS')&gt;</code> — se ejecuta para todos.
+        </div>
+        <div id="chat-box" class="chat-box"></div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input type="text" id="chat-input" placeholder="Escribe un mensaje...">
+          <button class="btn-primary" type="submit">Enviar</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>📢 Foro</h2>
+        <form class="comment-form" onsubmit="postComment(event)">
+          <textarea id="comment-input" placeholder="Comparte algo..." rows="2"></textarea>
+          <button class="btn-primary" type="submit">Publicar</button>
+        </form>
+        <div id="comments-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RANKING + búsqueda ──────────────────────────────────────────────── -->
+  <div id="view-ranking" class="view" style="display:none">
+    <div class="card">
+      <h2>🏆 Ranking Global</h2>
+      <div id="sqli-demo-note" class="vuln-note" style="display:none">
+        <strong>⚠️ SQL Injection:</strong> la búsqueda concatena tu input en el SQL.<br>
+        Prueba <code>' OR '1'='1</code> o <code>' UNION SELECT id, password, role, balance, '' FROM users--</code>
+      </div>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Buscar jugador...">
+        <button class="btn-primary" onclick="searchUsers()">Buscar</button>
+      </div>
+      <div id="search-query-echo" class="query-echo"></div>
+      <div id="search-results"></div>
+      <table id="ranking-table"><thead><tr><th>#</th><th>Jugador</th><th>VIP</th><th>Saldo</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── PROFILE ─────────────────────────────────────────────────────────── -->
+  <div id="view-profile" class="view" style="display:none">
+    <div class="card">
+      <h2>👤 Mi Perfil</h2>
+      <div id="profile-data"></div>
+      <h3 style="margin-top:20px">Mi biografía</h3>
+      <div id="xss-bio-note" class="vuln-note" style="display:none">
+        <strong>⚠️ XSS Almacenado:</strong> tu bio se muestra como HTML en tu perfil público.
+      </div>
+      <form onsubmit="saveBio(event)" class="bio-form">
+        <textarea id="bio-input" rows="2" placeholder="Cuéntale al mundo sobre ti..."></textarea>
+        <button class="btn-primary" type="submit">Guardar bio</button>
+      </form>
+      <div class="public-link">
+        Tu perfil público: <a id="public-profile-link" onclick="viewPublicProfile()"></a>
+      </div>
+      <div id="public-profile-view"></div>
+    </div>
+  </div>
+
+  <!-- ── VULN DEMO PANEL ─────────────────────────────────────────────────── -->
+  <div id="view-vuln-demo" class="view" style="display:none">
+    <div class="card">
+      <h2>🔍 Panel de Demostraciones</h2>
+      <p style="margin-bottom:16px;color:var(--dim)">Accesos directos para la demo en clase.</p>
+      <div class="demo-grid">
+        <div class="demo-card"><h4>1. SQLi Login</h4><code>' OR '1'='1' --</code><button class="btn-demo" onclick="demoSQLiLogin()">Probar</button></div>
+        <div class="demo-card"><h4>2. SQLi Dump</h4><code>' UNION SELECT id, password, role, balance, '' FROM users--</code><button class="btn-demo" onclick="demoSQLiSearch()">Probar</button></div>
+        <div class="demo-card"><h4>3. XSS Chat</h4><code>&lt;img src=x onerror=alert(1)&gt;</code><button class="btn-demo" onclick="demoXSSChat()">Probar</button></div>
+        <div class="demo-card"><h4>4. XSS Bio</h4><code>en perfil público</code><button class="btn-demo" onclick="demoXSSBio()">Probar</button></div>
+        <div class="demo-card"><h4>5. Acceso roto</h4><code>GET /api/profile/1</code><button class="btn-demo" onclick="demoAccess()">Probar</button></div>
+        <div class="demo-card"><h4>6. Panel Admin</h4><code>GET /api/admin/users</code><button class="btn-demo" onclick="demoAdmin()">Probar</button></div>
+        <div class="demo-card"><h4>7. Passwords</h4><code>GET /api/debug/users</code><button class="btn-demo" onclick="demoPasswords()">Ver</button></div>
+      </div>
+      <div id="demo-output" class="demo-output"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
