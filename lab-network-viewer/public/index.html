@@ -59,23 +59,48 @@
     <span id="progress-text">Iniciando...</span>
   </div>
 
-  <!-- Tabs: tabla / mapa -->
+  <!-- Tabs: tabla / mapa / reporte -->
   <div class="view-tabs" id="view-tabs" style="display:none">
     <button class="vtab active" onclick="switchPanel('table', this)">📋 Tabla</button>
     <button class="vtab" onclick="switchPanel('map', this)">🗺️ Mapa de red</button>
+    <button class="vtab" onclick="switchPanel('report', this)">📑 Reporte</button>
   </div>
 
   <!-- Filtros -->
   <div class="filter-bar" id="filter-bar" style="display:none">
-    <input type="text" id="search-filter" placeholder="Filtrar IP, hostname, vendor, dispositivo..." oninput="applyFilters()">
-    <div class="port-filters">
-      <span>Servicio:</span>
-      <label><input type="checkbox" value="22"   onchange="applyFilters()"> SSH</label>
-      <label><input type="checkbox" value="80"   onchange="applyFilters()"> HTTP</label>
-      <label><input type="checkbox" value="443"  onchange="applyFilters()"> HTTPS</label>
-      <label><input type="checkbox" value="3389" onchange="applyFilters()"> RDP</label>
-      <label><input type="checkbox" value="3306" onchange="applyFilters()"> MySQL</label>
-      <label><input type="checkbox" value="445"  onchange="applyFilters()"> SMB</label>
+    <input type="text" id="search-filter" placeholder="🔎 Filtrar por IP, hostname, vendor, dispositivo..." oninput="applyFilters()">
+
+    <div class="filter-row">
+      <span class="filter-row-label">Riesgo</span>
+      <div class="chip-group" id="risk-filters">
+        <label class="chip chip-alto"><input type="checkbox" value="alto" onchange="applyFilters()"> Alto</label>
+        <label class="chip chip-medio"><input type="checkbox" value="medio" onchange="applyFilters()"> Medio</label>
+        <label class="chip chip-bajo"><input type="checkbox" value="bajo" onchange="applyFilters()"> Bajo</label>
+        <label class="chip chip-ninguno"><input type="checkbox" value="ninguno" onchange="applyFilters()"> Ninguno</label>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-row-label">Categoría</span>
+      <div class="chip-group" id="category-filters">
+        <label class="chip"><input type="checkbox" value="Compartición de archivos" onchange="applyFilters()"> Compartición de archivos</label>
+        <label class="chip"><input type="checkbox" value="Administración remota" onchange="applyFilters()"> Administración remota</label>
+        <label class="chip"><input type="checkbox" value="Bases de datos" onchange="applyFilters()"> Bases de datos</label>
+        <label class="chip"><input type="checkbox" value="Web" onchange="applyFilters()"> Web</label>
+        <label class="chip"><input type="checkbox" value="Impresión" onchange="applyFilters()"> Impresión</label>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-row-label">Servicio</span>
+      <div class="chip-group" id="service-filters">
+        <label class="chip"><input type="checkbox" value="22"   onchange="applyFilters()"> SSH</label>
+        <label class="chip"><input type="checkbox" value="80"   onchange="applyFilters()"> HTTP</label>
+        <label class="chip"><input type="checkbox" value="443"  onchange="applyFilters()"> HTTPS</label>
+        <label class="chip"><input type="checkbox" value="3389" onchange="applyFilters()"> RDP</label>
+        <label class="chip"><input type="checkbox" value="3306" onchange="applyFilters()"> MySQL</label>
+        <label class="chip"><input type="checkbox" value="445"  onchange="applyFilters()"> SMB</label>
+      </div>
     </div>
   </div>
 
@@ -89,7 +114,7 @@
     <table id="results-table" style="display:none">
       <thead><tr>
         <th onclick="sortBy('ip')">IP ▾</th><th>Hostname</th><th>MAC</th><th>Fabricante</th>
-        <th>Dispositivo</th><th>SO</th><th onclick="sortBy('rtt')">RTT ▾</th><th>Puertos</th>
+        <th>Dispositivo</th><th>SO</th><th onclick="sortBy('rtt')">RTT ▾</th><th>Puertos</th><th>Riesgo</th>
       </tr></thead>
       <tbody id="results-body"></tbody>
     </table>
@@ -98,6 +123,20 @@
   <!-- Panel: MAPA -->
   <div class="results-wrap" id="panel-map" style="display:none">
     <svg id="net-map" width="100%" height="460"></svg>
+  </div>
+
+  <!-- Panel: REPORTE (vista para clase) -->
+  <div class="results-wrap" id="panel-report" style="display:none">
+    <div id="report-summary"></div>
+    <div class="edu-panel">
+      <h3>📚 ¿Qué puede ver alguien conectado a tu misma Wi-Fi?</h3>
+      <div class="edu-grid">
+        <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">👀 Sin credenciales, sin permisos</div><div class="edu-body">Cualquier dispositivo en la misma red local puede hacer lo mismo que esta herramienta: ping, escaneo de puertos y lectura de banners. No hace falta usuario ni contraseña — los servicios anuncian esta información voluntariamente al conectar.</div></div>
+        <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">📡 Wi-Fi pública vs. red de confianza</div><div class="edu-body">En una red doméstica/laboratorio, "estar dentro" ya implica cierta confianza. En un Wi-Fi público (café, aeropuerto), <strong>cualquiera</strong> puede estar en el mismo segmento — por eso ahí el mismo descubrimiento pasivo es mucho más riesgoso: expone tus dispositivos a desconocidos sin ningún control de acceso previo.</div></div>
+        <div class="edu-card" onclick="toggleEdu(this)"><div class="edu-title">🛡️ Buenas prácticas de mitigación</div><div class="edu-body">Cerrar/firewallear puertos que no se usan, desactivar SMB/NetBIOS si no hace falta compartir archivos, no exponer RDP/VNC directo a la red (usar VPN), mantener servicios actualizados, y usar redes separadas (VLAN/invitados) para dispositivos no confiables.</div></div>
+      </div>
+      <div class="ethics-note">⚠️ Este reporte se genera a partir del último escaneo realizado en esta página. Es una herramienta de concientización para el laboratorio, no un informe de auditoría profesional.</div>
+    </div>
   </div>
 
   <!-- Drawer de detalle por host -->

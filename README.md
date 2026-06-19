@@ -22,6 +22,18 @@ Material práctico para una ayudantía de **Ingeniería Civil Telemática**. Dos
 
 ---
 
+## ✅ Requisitos previos
+
+- [Git](https://git-scm.com/)
+- [Node.js 22+](https://nodejs.org/) (o [Docker](https://www.docker.com/) + Docker Compose)
+
+## 📥 Clonar
+
+```bash
+git clone https://github.com/craulii/ayudantia-hacking.git
+cd ayudantia-hacking
+```
+
 ## 🚀 Inicio rápido (local, un comando)
 
 ```bash
